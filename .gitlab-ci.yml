@@ -1,12 +1,13 @@
----
+image: python:3.11
+
 pages:
-  image: python:3.11
   stage: deploy
-  before_script:
-    - pip install mkdocs mkdocs-material mkdocs-mermaid2-plugin
   script:
+    - pip install mkdocs mkdocs-material mkdocs-mermaid2-plugin
     - mkdocs build
-    - mv site public
+    - mv site public  # GitLab Pages expects this folder
   artifacts:
     paths:
       - public
+  only:
+    - main  # or 'master', depending on your default branch
