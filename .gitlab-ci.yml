@@ -3,11 +3,12 @@ image: python:3.11
 pages:
   stage: deploy
   script:
-    - pip install mkdocs mkdocs-material mkdocs-mermaid2-plugin
+    - pip install mkdocs mkdocs-material
+    - python generate_config_docs.py
     - mkdocs build
-    - mv site public  # GitLab Pages expects this folder
+    - mv site public
   artifacts:
     paths:
       - public
   only:
-    - main  # or 'master', depending on your default branch
+    - main  

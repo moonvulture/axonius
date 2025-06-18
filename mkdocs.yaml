@@ -30,6 +30,6 @@ plugins:
   - mermaid2
 nav:
   - Home: index.md
+  - Configuration: config-summary.md
   - Mappings:
       - Cisco ISE: mappings/cisco-ise.md
-      - Tenable: mappings/tenable.md
