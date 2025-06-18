@@ -5,6 +5,7 @@ pages:
   script:
     - pip install mkdocs mkdocs-material pyyaml
     - python generate_config_docs.py
+    - python generate_index_md.py
     - mkdocs build
     - mv site public
   artifacts:
