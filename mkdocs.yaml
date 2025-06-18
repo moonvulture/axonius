@@ -27,7 +27,6 @@ markdown_extensions:
   - pymdownx.critic
 plugins:
   - search
-  - mermaid2
 nav:
   - Home: index.md
   - Configuration: config-summary.md
