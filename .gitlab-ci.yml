@@ -3,7 +3,7 @@ image: python:3.11
 pages:
   stage: deploy
   script:
-    - pip install mkdocs mkdocs-material
+    - pip install mkdocs mkdocs-material pyyaml
     - python generate_config_docs.py
     - mkdocs build
     - mv site public
@@ -11,4 +11,4 @@ pages:
     paths:
       - public
   only:
-    - main  
+    - main
