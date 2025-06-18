@@ -32,3 +32,4 @@ nav:
   - Configuration: config-summary.md
   - Mappings:
       - Cisco ISE: mappings/cisco-ise.md
+      - Axonius Users: mappings/axonius-users.md
