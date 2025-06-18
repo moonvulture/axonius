@@ -27,7 +27,7 @@ markdown_extensions:
   - pymdownx.critic
 plugins:
   - search
-  - mkdocs-mermaid2-plugin
+  - mermaid2
 nav:
   - Home: index.md
   - Mappings:
