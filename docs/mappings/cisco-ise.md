@@ -1,19 +1,7 @@
-## Visual Map
+## Visual Map (Static)
 
-```mermaid
-graph TD
-  subgraph ISE Logs
-    callingStationID["ISE: Calling-Station-ID"]
-    endpointID["ISE: Endpoint ID"]
-    authStatus["ISE: Auth Status"]
-  end
-
-  subgraph Elasticsearch
-    clientIP["Elastic: client.ip"]
-    hostname["Elastic: host.hostname"]
-    eventOutcome["Elastic: event.outcome"]
-  end
-
-  callingStationID --> clientIP
-  endpointID --> hostname
-  authStatus --> eventOutcome
+| ISE Field            | Elasticsearch Field     | Description                            |
+|----------------------|--------------------------|----------------------------------------|
+| Calling-Station-ID   | client.ip                | Source IP or MAC of the authenticating client |
+| Endpoint ID          | host.hostname            | Hostname as seen in ISE                |
+| Auth Status          | event.outcome            | Result of the authentication or posture check |
