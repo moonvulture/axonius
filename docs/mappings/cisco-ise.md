@@ -1,7 +1,10 @@
-## Visual Map (Static)
+# Cisco Ise
 
-| ISE Field            | Elasticsearch Field     | Description                            |
-|----------------------|--------------------------|----------------------------------------|
-| Calling-Station-ID   | client.ip                | Source IP or MAC of the authenticating client |
-| Endpoint ID          | host.hostname            | Hostname as seen in ISE                |
-| Auth Status          | event.outcome            | Result of the authentication or posture check |
+Identity Services Engine for network access control
+
+| Source Field | Elastic Field | Description |
+|--------------|---------------|-------------|
+| `calling-station-id` | `client.ip` | Supplicant IP address from authentication request |
+| `called-station-id` | `destination.ip` | ISE server IP address handling the request |
+| `User-Name` | `user.name` | Authenticated user identity from RADIUS |
+| `NAS-IP-Address` | `network.device.ip` | Network Access Server IP address |

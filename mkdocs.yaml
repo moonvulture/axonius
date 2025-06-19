@@ -1,38 +1,37 @@
----
 site_name: Elastic Field Mapping
 theme:
   name: readthedocs
-  highlightjs: true
-  hljs_languages:
-    - yaml
-    - json
-    - python
   features:
-    - navigation.tabs
-    - content.code.copy
-    - content.code.annotate
+  - navigation.tabs
+  - content.code.copy
+  - content.code.annotate
 markdown_extensions:
-  - admonition
-  - pymdownx.superfences
-  - pymdownx.details
-  - pymdownx.highlight
-  - pymdownx.inlinehilite
-  - pymdownx.tabbed
-  - pymdownx.snippets
-  - pymdownx.emoji
-  - toc:
-      permalink: true
-  - pymdownx.tasklist
-  - pymdownx.mark
-  - pymdownx.keys
-  - pymdownx.betterem
-  - pymdownx.magiclink
-  - pymdownx.caret
-  - pymdownx.tilde
-  - pymdownx.critic
+- admonition
+- pymdownx.superfences
+- pymdownx.details
+- pymdownx.highlight
+- pymdownx.inlinehilite
+- pymdownx.tabbed
+- pymdownx.snippets
+- pymdownx.emoji
+- toc:
+    permalink: true
+- pymdownx.tasklist
+- pymdownx.mark
+- pymdownx.keys
+- pymdownx.betterem
+- pymdownx.magiclink
+- pymdownx.caret
+- pymdownx.tilde
+- pymdownx.critic
 plugins:
-  - search
+- search
 nav:
-  - Home: index.md
-  - Configuration: config-summary.md
-  - Mappings: relationship_matrix.html
+- Home: index.md
+- Configuration: config-summary.md
+- Mappings:
+  - Axonius Users: mappings/axonius-users.md
+  - Axonius Devices: mappings/axonius-devices.md
+  - Cisco Ise: mappings/cisco-ise.md
+  - Tenable: mappings/tenable.md
+  - Cisco Ios: mappings/cisco-ios.md

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
-Simple script to read field mappings from config/config.yaml and update the JavaScript data 
-in docs/relationship_matrix.html
+Simple script to read field mappings from config/config.yaml and create markdown files
+with tables for each top-level key
 """
 
 import yaml
-import re
 from pathlib import Path
 
 def load_config():
@@ -18,109 +17,77 @@ def load_config():
     with open(config_path, 'r', encoding='utf-8') as file:
         return yaml.safe_load(file)
 
-def convert_to_js_data(config):
-    """Convert YAML config to JavaScript dataConfig object"""
+def create_markdown_table(system_name, system_data):
+    """Create markdown content with table for a system"""
     
-    js_data = {}
+    title = system_name.replace('_', ' ').title()
+    description = system_data.get('description', '')
+    fields = system_data.get('fields', {})
     
-    for system_name, system_data in config.items():
-        # Clean up system name for display
-        display_name = system_name.replace('_', ' ').title()
-        
-        description = system_data.get('description', '')
-        fields = system_data.get('fields', {})
-        
-        mappings = []
-        
-        # Handle different field structures
-        if isinstance(fields, dict):
-            # Dictionary structure (like axonius_users)
-            for source_field, field_data in fields.items():
-                mappings.append({
-                    'elasticField': field_data.get('elastic_field', ''),
-                    'sourceField': source_field,
-                    'description': field_data.get('description', '')
-                })
-        
-        elif isinstance(fields, list):
-            # List structure (like axonius_devices, cisco_ise, etc.)
-            for field_item in fields:
-                mappings.append({
-                    'elasticField': field_item.get('elastic_field', ''),
-                    'sourceField': field_item.get('field', ''),
-                    'description': field_item.get('description', '')
-                })
-        
-        js_data[display_name] = {
-            'description': description,
-            'mappings': mappings
-        }
+    # Start markdown content
+    markdown = f"# {title}\n\n"
+    markdown += f"{description}\n\n"
     
-    return js_data
+    # Create table header
+    markdown += "| Source Field | Elastic Field | Description |\n"
+    markdown += "|--------------|---------------|-------------|\n"
+    
+    # Handle different field structures
+    if isinstance(fields, dict):
+        # Dictionary structure (like axonius_users)
+        for source_field, field_data in fields.items():
+            elastic_field = field_data.get('elastic_field', '')
+            description = field_data.get('description', '')
+            markdown += f"| `{source_field}` | `{elastic_field}` | {description} |\n"
+    
+    elif isinstance(fields, list):
+        # List structure (like axonius_devices, cisco_ise, etc.)
+        for field_item in fields:
+            source_field = field_item.get('field', '')
+            elastic_field = field_item.get('elastic_field', '')
+            description = field_item.get('description', '')
+            markdown += f"| `{source_field}` | `{elastic_field}` | {description} |\n"
+    
+    return markdown
 
-def format_js_object(data, indent=0):
-    """Format Python dict as JavaScript object string"""
-    spaces = "    " * indent
+def update_mkdocs_nav(config):
+    """Update mkdocs.yaml navigation with mapping files"""
+    mkdocs_path = Path("mkdocs.yaml")
     
-    if isinstance(data, dict):
-        if not data:
-            return "{}"
-        
-        items = []
-        for key, value in data.items():
-            formatted_value = format_js_object(value, indent + 1)
-            items.append(f'{spaces}    "{key}": {formatted_value}')
-        
-        return "{\n" + ",\n".join(items) + f"\n{spaces}}}"
+    if not mkdocs_path.exists():
+        print("⚠️ mkdocs.yaml not found, skipping nav update")
+        return
     
-    elif isinstance(data, list):
-        if not data:
-            return "[]"
-        
-        items = []
-        for item in data:
-            formatted_item = format_js_object(item, indent + 1)
-            items.append(f"{spaces}    {formatted_item}")
-        
-        return "[\n" + ",\n".join(items) + f"\n{spaces}]"
+    # Load existing mkdocs config
+    with open(mkdocs_path, 'r', encoding='utf-8') as file:
+        mkdocs_content = yaml.safe_load(file)
     
-    elif isinstance(data, str):
-        # Escape quotes and newlines
-        escaped = data.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
-        return f'"{escaped}"'
+    # Create mappings nav entries
+    mappings_nav = []
+    for system_name in config.keys():
+        title = system_name.replace('_', ' ').title()
+        filename = f"mappings/{system_name.lower().replace('_', '-')}.md"
+        mappings_nav.append({title: filename})
     
-    else:
-        return str(data)
-
-def update_html_file(js_data):
-    """Update the JavaScript data in the existing HTML file"""
+    # Update nav structure
+    nav = mkdocs_content.get('nav', [])
     
-    html_path = Path("docs/relationship_matrix.html")
+    # Find or create mappings section
+    mappings_section_found = False
+    for i, item in enumerate(nav):
+        if isinstance(item, dict) and 'Mappings' in item:
+            nav[i]['Mappings'] = mappings_nav
+            mappings_section_found = True
+            break
     
-    if not html_path.exists():
-        raise FileNotFoundError(f"HTML file not found: {html_path}")
+    if not mappings_section_found:
+        nav.append({'Mappings': mappings_nav})
     
-    # Read existing HTML
-    with open(html_path, 'r', encoding='utf-8') as file:
-        html_content = file.read()
+    mkdocs_content['nav'] = nav
     
-    # Format the JavaScript object
-    js_object_str = format_js_object(js_data, 2)
-    
-    # Create the new dataConfig assignment
-    new_data_config = f"        const dataConfig = {js_object_str};"
-    
-    # Replace the dataConfig assignment using regex
-    pattern = r'(\s+const dataConfig = )({[\s\S]*?});'
-    
-    if re.search(pattern, html_content):
-        updated_content = re.sub(pattern, new_data_config, html_content)
-    else:
-        raise ValueError("Could not find dataConfig assignment in HTML file")
-    
-    # Write updated HTML back
-    with open(html_path, 'w', encoding='utf-8') as file:
-        file.write(updated_content)
+    # Write updated mkdocs.yaml
+    with open(mkdocs_path, 'w', encoding='utf-8') as file:
+        yaml.dump(mkdocs_content, file, default_flow_style=False, sort_keys=False)
 
 def main():
     """Main function"""
@@ -128,13 +95,31 @@ def main():
         print("📖 Loading config from config/config.yaml...")
         config = load_config()
         
-        print("🔄 Converting to JavaScript format...")
-        js_data = convert_to_js_data(config)
+        # Ensure docs/mappings directory exists
+        mappings_dir = Path("docs/mappings")
+        mappings_dir.mkdir(parents=True, exist_ok=True)
         
-        print("📝 Updating docs/relationship_matrix.html...")
-        update_html_file(js_data)
+        print("📝 Creating markdown files...")
         
-        print("✅ Successfully updated relationship matrix!")
+        # Create a markdown file for each top-level key
+        for system_name, system_data in config.items():
+            markdown_content = create_markdown_table(system_name, system_data)
+            
+            # Create filename from system name
+            filename = f"{system_name.lower().replace('_', '-')}.md"
+            file_path = mappings_dir / filename
+            
+            # Write markdown file
+            with open(file_path, 'w', encoding='utf-8') as file:
+                file.write(markdown_content)
+            
+            print(f"✅ Created {file_path}")
+        
+        print("🔧 Updating mkdocs.yaml navigation...")
+        update_mkdocs_nav(config)
+        print("✅ Updated mkdocs.yaml")
+        
+        print(f"🎉 Successfully created {len(config)} markdown files and updated navigation!")
         
     except Exception as e:
         print(f"❌ Error: {e}")
