@@ -28,11 +28,12 @@ markdown_extensions:
 plugins:
 - search
 nav:
-- Home: index.md
-- Configuration: config-summary.md
-- Mappings:
-  - Axonius Users: mappings/axonius-users.md
-  - Axonius Devices: mappings/axonius-devices.md
-  - Cisco Ise: mappings/cisco-ise.md
-  - Tenable: mappings/tenable.md
-  - Cisco Ios: mappings/cisco-ios.md
+  - Home: index.md
+  - Configuration: config-summary.md
+  - Mappings:
+      - Mapping Index: mappings/mapping_index.md
+      - Axonius Users: mappings/axonius-users.md
+      - Axonius Devices: mappings/axonius-devices.md
+      - Cisco ISE: mappings/cisco-ise.md
+      - Tenable: mappings/tenable.md
+      - Cisco IOS: mappings/cisco-ios.md
