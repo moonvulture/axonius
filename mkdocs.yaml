@@ -31,7 +31,7 @@ nav:
   - Home: index.md
   - Configuration: config-summary.md
   - Mappings:
-      - Mapping Index: mappings/mapping_index.md
+      - Mapping Index: mapping_index.md
       - Axonius Users: mappings/axonius-users.md
       - Axonius Devices: mappings/axonius-devices.md
       - Cisco ISE: mappings/cisco-ise.md
