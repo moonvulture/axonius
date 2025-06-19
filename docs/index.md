@@ -13,8 +13,7 @@ Learn about the Axonius and Elasticsearch configuration settings:
 
 Explore detailed field mappings between log sources and Elasticsearch fields:
 
-- [Cisco ISE](mappings/cisco-ise.md)
-- [Axonius Users](mappings/axonius-users.md)
+- [Mappings](relationship_matrix.html)
 
 ---
 
