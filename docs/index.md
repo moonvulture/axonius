@@ -14,7 +14,7 @@ The pipeline is designed to provide unified visibility across your IT infrastruc
 
 ## 📊 Data Source Mappings
 
-- [Mapping Index](mappings/mapping_index.md) - Listing of all fields in Elastic and their real world mappings.
+- [Mapping Index](mapping_index.md) - Listing of all fields in Elastic and their real world mappings.
 
 ## Configuration Summary
 
