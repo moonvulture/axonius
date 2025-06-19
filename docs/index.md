@@ -1,20 +1,21 @@
-# Elastic Field Mapping Docs
+# Elastic Field Mapping Documentation
 
-Welcome! This site provides interactive and structured documentation for field mappings between Axonius, Cisco ISE, and your Elasticsearch indices.
+Welcome to the Elastic Field Mapping Documentation! This repository contains visual and descriptive mappings between real-world log fields from various systems and your Elasticsearch index structure.
 
-## Sections
+## 🚀 Getting Started
 
-### Configuration
+This documentation covers the field mappings for a data pipeline that:
 
-Learn about the Axonius and Elasticsearch configuration settings:
-- [Configuration Summary](config-summary.md)
+1. Fetches data from various sources (Axonius, network devices, security tools)
+2. Transforms and normalizes the data
+3. Indexes it into Elasticsearch with standardized field mappings
 
-### Mappings
+The pipeline is designed to provide unified visibility across your IT infrastructure by mapping disparate data sources to common Elasticsearch field schemas.
 
-Explore detailed field mappings between log sources and Elasticsearch fields:
+## 📊 Data Source Mappings
 
-- [Mappings](relationship_matrix.html)
+- [Mapping Index](mappings/mapping_index.md) - Listing of all fields in Elastic and their real world mappings.
 
----
+## Configuration Summary
 
-_This page is generated based on the mkdocs navigation structure. To add new sections, update `mkdocs.yaml` and regenerate this page._
+- [Configuration Summary](configuration-summary.md) - Config summary
