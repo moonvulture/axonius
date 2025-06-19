@@ -330,105 +330,129 @@
     </div>
 
     <script>
-        // Sample data structure - replace this with your actual config data
-        const dataConfig = {
-            "Cisco ISE": {
-                description: "Identity Services Engine for network access control",
-                mappings: [
-                    {
-                        elasticField: "client.ip",
-                        sourceField: "calling-station-id",
-                        description: "Supplicant IP address from authentication request"
-                    },
-                    {
-                        elasticField: "destination.ip", 
-                        sourceField: "called-station-id",
-                        description: "ISE server IP address handling the request"
-                    },
-                    {
-                        elasticField: "user.name",
-                        sourceField: "User-Name",
-                        description: "Authenticated user identity"
-                    }
-                ]
-            },
+        // Sample data structure - replace this with your actual config data        const dataConfig = {
             "Axonius Users": {
-                description: "User identity and access management data",
-                mappings: [
+                "description": "User identity and access management data from Axonius platform",
+                "mappings": [
                     {
-                        elasticField: "user.name",
-                        sourceField: "specific_data.data.username", 
-                        description: "Primary username from identity system"
+                        "elasticField": "user.name",
+                        "sourceField": "specific_data.data.username",
+                        "description": "Primary username from identity system"
                     },
                     {
-                        elasticField: "user.domain",
-                        sourceField: "specific_data.data.domain",
-                        description: "Active Directory domain for the user"
+                        "elasticField": "user.domain",
+                        "sourceField": "specific_data.data.domain",
+                        "description": "Active Directory domain for the user"
                     },
                     {
-                        elasticField: "user.email",
-                        sourceField: "specific_data.data.email",
-                        description: "Primary email address"
+                        "elasticField": "user.email",
+                        "sourceField": "specific_data.data.email",
+                        "description": "Primary email address from user profile"
+                    },
+                    {
+                        "elasticField": "user.last_login",
+                        "sourceField": "specific_data.data.last_login",
+                        "description": "Timestamp of user's last authentication"
                     }
                 ]
             },
             "Axonius Devices": {
-                description: "Device inventory and asset management data",
-                mappings: [
+                "description": "Device inventory and asset management data",
+                "mappings": [
                     {
-                        elasticField: "host.name",
-                        sourceField: "specific_data.data.hostname",
-                        description: "Device hostname from asset discovery"
+                        "elasticField": "host.name",
+                        "sourceField": "specific_data.data.hostname",
+                        "description": "Device hostname from asset discovery"
                     },
                     {
-                        elasticField: "host.ip",
-                        sourceField: "specific_data.data.network_interfaces.ips",
-                        description: "All IP addresses assigned to the device"
+                        "elasticField": "host.ip",
+                        "sourceField": "specific_data.data.network_interfaces.ips",
+                        "description": "All IP addresses assigned to the device"
                     },
                     {
-                        elasticField: "host.mac",
-                        sourceField: "specific_data.data.network_interfaces.mac",
-                        description: "MAC addresses of network interfaces"
+                        "elasticField": "host.mac",
+                        "sourceField": "specific_data.data.network_interfaces.mac",
+                        "description": "MAC addresses of network interfaces"
+                    },
+                    {
+                        "elasticField": "host.os.name",
+                        "sourceField": "specific_data.data.os_type",
+                        "description": "Operating system type and version"
+                    }
+                ]
+            },
+            "Cisco Ise": {
+                "description": "Identity Services Engine for network access control",
+                "mappings": [
+                    {
+                        "elasticField": "client.ip",
+                        "sourceField": "calling-station-id",
+                        "description": "Supplicant IP address from authentication request"
+                    },
+                    {
+                        "elasticField": "destination.ip",
+                        "sourceField": "called-station-id",
+                        "description": "ISE server IP address handling the request"
+                    },
+                    {
+                        "elasticField": "user.name",
+                        "sourceField": "User-Name",
+                        "description": "Authenticated user identity from RADIUS"
+                    },
+                    {
+                        "elasticField": "network.device.ip",
+                        "sourceField": "NAS-IP-Address",
+                        "description": "Network Access Server IP address"
                     }
                 ]
             },
             "Tenable": {
-                description: "Vulnerability management and security scanning",
-                mappings: [
+                "description": "Vulnerability management and security scanning data",
+                "mappings": [
                     {
-                        elasticField: "host.ip",
-                        sourceField: "asset.ipv4",
-                        description: "Scanned asset IP address"
+                        "elasticField": "host.ip",
+                        "sourceField": "asset.ipv4",
+                        "description": "Scanned asset IP address"
                     },
                     {
-                        elasticField: "vulnerability.severity",
-                        sourceField: "plugin.risk_factor", 
-                        description: "Risk level of identified vulnerability"
+                        "elasticField": "vulnerability.severity",
+                        "sourceField": "plugin.risk_factor",
+                        "description": "Risk level of identified vulnerability (Critical, High, Medium, Low)"
                     },
                     {
-                        elasticField: "vulnerability.id",
-                        sourceField: "plugin.id",
-                        description: "Tenable plugin identifier for the finding"
+                        "elasticField": "vulnerability.id",
+                        "sourceField": "plugin.id",
+                        "description": "Tenable plugin identifier for the finding"
+                    },
+                    {
+                        "elasticField": "host.name",
+                        "sourceField": "asset.hostname",
+                        "description": "Hostname of the scanned asset"
                     }
                 ]
             },
-            "Cisco IOS": {
-                description: "Network device configuration and operational data",
-                mappings: [
+            "Cisco Ios": {
+                "description": "Network device configuration and operational data",
+                "mappings": [
                     {
-                        elasticField: "host.name",
-                        sourceField: "hostname",
-                        description: "Device hostname from configuration"
+                        "elasticField": "host.name",
+                        "sourceField": "hostname",
+                        "description": "Device hostname from syslog messages"
                     },
                     {
-                        elasticField: "network.interface.name",
-                        sourceField: "interface.name",
-                        description: "Physical or logical interface identifier"
+                        "elasticField": "network.interface.name",
+                        "sourceField": "interface.name",
+                        "description": "Physical or logical interface identifier"
                     },
                     {
-                        elasticField: "event.action",
-                        sourceField: "facility.mnemonic",
-                        description: "Syslog facility and severity information"
+                        "elasticField": "event.action",
+                        "sourceField": "facility.mnemonic",
+                        "description": "Syslog facility and severity information"
+                    },
+                    {
+                        "elasticField": "@timestamp",
+                        "sourceField": "timestamp",
+                        "description": "Log message timestamp"
                     }
                 ]
             }

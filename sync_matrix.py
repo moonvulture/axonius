@@ -1,308 +1,146 @@
 #!/usr/bin/env python3
 """
-Script to sync YAML configuration with the interactive relationship matrix HTML file.
-This script reads your data source config and updates the JavaScript data in the HTML file.
+Simple script to read field mappings from config/config.yaml and update the JavaScript data 
+in docs/relationship_matrix.html
 """
 
 import yaml
-import json
 import re
-import argparse
 from pathlib import Path
-from typing import Dict, Any, List
 
-def load_config(config_path: str) -> Dict[str, Any]:
-    """Load the YAML configuration file."""
-    with open(config_path, 'r') as file:
+def load_config():
+    """Load field mappings from config/config.yaml"""
+    config_path = Path("config/config.yaml")
+    
+    if not config_path.exists():
+        raise FileNotFoundError(f"Configuration file not found: {config_path}")
+    
+    with open(config_path, 'r', encoding='utf-8') as file:
         return yaml.safe_load(file)
 
-def transform_config_to_matrix_data(config: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Transform the YAML config structure to the matrix JavaScript format.
+def convert_to_js_data(config):
+    """Convert YAML config to JavaScript dataConfig object"""
     
-    Handles multiple input formats:
+    js_data = {}
     
-    1. Your current format:
-    Axonius:
-      Users:
-        Fields:
-          Specific_data.data.username
-          Specific_data.data.domain
+    for system_name, system_data in config.items():
+        # Clean up system name for display
+        display_name = system_name.replace('_', ' ').title()
+        
+        description = system_data.get('description', '')
+        fields = system_data.get('fields', {})
+        
+        mappings = []
+        
+        # Handle different field structures
+        if isinstance(fields, dict):
+            # Dictionary structure (like axonius_users)
+            for source_field, field_data in fields.items():
+                mappings.append({
+                    'elasticField': field_data.get('elastic_field', ''),
+                    'sourceField': source_field,
+                    'description': field_data.get('description', '')
+                })
+        
+        elif isinstance(fields, list):
+            # List structure (like axonius_devices, cisco_ise, etc.)
+            for field_item in fields:
+                mappings.append({
+                    'elasticField': field_item.get('elastic_field', ''),
+                    'sourceField': field_item.get('field', ''),
+                    'description': field_item.get('description', '')
+                })
+        
+        js_data[display_name] = {
+            'description': description,
+            'mappings': mappings
+        }
     
-    2. Enhanced format with descriptions:
-    Axonius:
-      Users:
-        description: "User identity and access management data"
-        Fields:
-          - field: "specific_data.data.username"
-            elastic_field: "user.name"
-            description: "Primary username from identity system"
-    
-    3. List format:
-    Axonius:
-      Users:
-        Fields:
-          - "specific_data.data.username"
-          - "specific_data.data.domain"
-    """
-    
-    matrix_data = {}
-    
-    for data_source, source_config in config.items():
-        for category, category_config in source_config.items():
-            # Create a combined key for the data source
-            source_key = f"{data_source} {category}" if category != "main" else data_source
-            
-            # Get description - fallback to generated description if not provided
-            description = category_config.get('description', 
-                f"{category} data from {data_source}")
-            
-            mappings = []
-            
-            # Handle different field formats
-            fields_data = category_config.get('Fields', {})
-            
-            if isinstance(fields_data, dict):
-                # Your current format: Fields as a dict with field names as keys
-                for field_name, field_value in fields_data.items():
-                    if field_value is None:
-                        # Simple field name only
-                        source_field = field_name
-                        elastic_field = generate_elastic_field(source_field)
-                        desc = f"Data field: {source_field}"
-                    elif isinstance(field_value, dict):
-                        # Enhanced format with elastic mapping and description
-                        source_field = field_name
-                        elastic_field = field_value.get('elastic_field', generate_elastic_field(source_field))
-                        desc = field_value.get('description', f"Data field: {source_field}")
-                    else:
-                        # Field name with simple value
-                        source_field = field_name
-                        elastic_field = generate_elastic_field(source_field)
-                        desc = f"Data field: {source_field}"
-                    
-                    mappings.append({
-                        'elasticField': elastic_field,
-                        'sourceField': source_field,
-                        'description': desc
-                    })
-                    
-            elif isinstance(fields_data, list):
-                # List format
-                for field_config in fields_data:
-                    if isinstance(field_config, str):
-                        # Simple string format - generate elastic mapping
-                        source_field = field_config
-                        elastic_field = generate_elastic_field(source_field)
-                        desc = f"Data field: {source_field}"
-                    elif isinstance(field_config, dict):
-                        # Detailed format with explicit mappings
-                        source_field = field_config.get('field', field_config.get('source_field', ''))
-                        elastic_field = field_config.get('elastic_field', generate_elastic_field(source_field))
-                        desc = field_config.get('description', f"Data field: {source_field}")
-                    else:
-                        continue
-                    
-                    mappings.append({
-                        'elasticField': elastic_field,
-                        'sourceField': source_field,
-                        'description': desc
-                    })
-            
-            matrix_data[source_key] = {
-                'description': description,
-                'mappings': mappings
-            }
-    
-    return matrix_data
+    return js_data
 
-def generate_elastic_field(source_field: str) -> str:
-    """
-    Generate a reasonable Elastic field name from a source field.
-    This is a helper function for when elastic mappings aren't explicitly provided.
-    """
-    # Common mappings based on field patterns
-    field_lower = source_field.lower()
+def format_js_object(data, indent=0):
+    """Format Python dict as JavaScript object string"""
+    spaces = "    " * indent
     
-    if 'username' in field_lower or 'user_name' in field_lower:
-        return 'user.name'
-    elif 'domain' in field_lower:
-        return 'user.domain'
-    elif 'email' in field_lower:
-        return 'user.email'
-    elif 'hostname' in field_lower or 'host_name' in field_lower:
-        return 'host.name'
-    elif 'ip' in field_lower and 'address' in field_lower:
-        return 'host.ip'
-    elif 'mac' in field_lower:
-        return 'host.mac'
-    elif 'severity' in field_lower:
-        return 'vulnerability.severity'
-    elif 'interface' in field_lower:
-        return 'network.interface.name'
+    if isinstance(data, dict):
+        if not data:
+            return "{}"
+        
+        items = []
+        for key, value in data.items():
+            formatted_value = format_js_object(value, indent + 1)
+            items.append(f'{spaces}    "{key}": {formatted_value}')
+        
+        return "{\n" + ",\n".join(items) + f"\n{spaces}}}"
+    
+    elif isinstance(data, list):
+        if not data:
+            return "[]"
+        
+        items = []
+        for item in data:
+            formatted_item = format_js_object(item, indent + 1)
+            items.append(f"{spaces}    {formatted_item}")
+        
+        return "[\n" + ",\n".join(items) + f"\n{spaces}]"
+    
+    elif isinstance(data, str):
+        # Escape quotes and newlines
+        escaped = data.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
+        return f'"{escaped}"'
+    
     else:
-        # Generic mapping based on the field structure
-        parts = source_field.split('.')
-        if len(parts) > 1:
-            return f"data.{parts[-1]}"
-        else:
-            return f"field.{field_lower.replace('_', '.')}"
+        return str(data)
 
-def update_html_file(html_path: str, matrix_data: Dict[str, Any]) -> None:
-    """Update the HTML file with the new matrix data."""
+def update_html_file(js_data):
+    """Update the JavaScript data in the existing HTML file"""
     
-    with open(html_path, 'r') as file:
+    html_path = Path("docs/relationship_matrix.html")
+    
+    if not html_path.exists():
+        raise FileNotFoundError(f"HTML file not found: {html_path}")
+    
+    # Read existing HTML
+    with open(html_path, 'r', encoding='utf-8') as file:
         html_content = file.read()
     
-    # Convert the matrix data to JavaScript format
-    js_data = json.dumps(matrix_data, indent=12)
+    # Format the JavaScript object
+    js_object_str = format_js_object(js_data, 2)
     
-    # Find and replace the dataConfig object in the HTML
-    pattern = r'const dataConfig = \{[^}]*\};'
-    replacement = f'const dataConfig = {js_data};'
+    # Create the new dataConfig assignment
+    new_data_config = f"        const dataConfig = {js_object_str};"
     
-    # More robust pattern to handle nested objects
-    pattern = r'const dataConfig = \{.*?\n        \};'
+    # Replace the dataConfig assignment using regex
+    pattern = r'(\s+const dataConfig = )({[\s\S]*?});'
     
-    if not re.search(pattern, html_content, re.DOTALL):
-        # Fallback pattern for finding the dataConfig
-        pattern = r'(const dataConfig = )(\{.*?\n\s*\};)'
-        if re.search(pattern, html_content, re.DOTALL):
-            html_content = re.sub(pattern, f'\\1{js_data};', html_content, flags=re.DOTALL)
-        else:
-            print("Warning: Could not find dataConfig in HTML file")
-            return
+    if re.search(pattern, html_content):
+        updated_content = re.sub(pattern, new_data_config, html_content)
     else:
-        html_content = re.sub(pattern, replacement, html_content, flags=re.DOTALL)
+        raise ValueError("Could not find dataConfig assignment in HTML file")
     
-    # Write the updated HTML back to file
-    with open(html_path, 'w') as file:
-        file.write(html_content)
-
-def create_example_config(output_path: str) -> None:
-    """Create an example configuration file showing the expected format."""
-    
-    example_config = {
-        'Axonius': {
-            'Users': {
-                'description': 'User identity and access management data',
-                'Fields': [
-                    {
-                        'field': 'specific_data.data.username',
-                        'elastic_field': 'user.name',
-                        'description': 'Primary username from identity system'
-                    },
-                    {
-                        'field': 'specific_data.data.domain',
-                        'elastic_field': 'user.domain', 
-                        'description': 'Active Directory domain for the user'
-                    },
-                    {
-                        'field': 'specific_data.data.email',
-                        'elastic_field': 'user.email',
-                        'description': 'Primary email address'
-                    }
-                ]
-            },
-            'Devices': {
-                'description': 'Device inventory and asset management data',
-                'Fields': [
-                    {
-                        'field': 'specific_data.data.hostname',
-                        'elastic_field': 'host.name',
-                        'description': 'Device hostname from asset discovery'
-                    },
-                    {
-                        'field': 'specific_data.data.network_interfaces.ips', 
-                        'elastic_field': 'host.ip',
-                        'description': 'All IP addresses assigned to the device'
-                    }
-                ]
-            }
-        },
-        'Cisco_ISE': {
-            'Authentication': {
-                'description': 'Identity Services Engine for network access control',
-                'Fields': [
-                    {
-                        'field': 'calling-station-id',
-                        'elastic_field': 'client.ip',
-                        'description': 'Supplicant IP address from authentication request'
-                    },
-                    {
-                        'field': 'called-station-id',
-                        'elastic_field': 'destination.ip',
-                        'description': 'ISE server IP address handling the request'
-                    }
-                ]
-            }
-        },
-        'Tenable': {
-            'Vulnerabilities': {
-                'description': 'Vulnerability management and security scanning',
-                'Fields': [
-                    {
-                        'field': 'asset.ipv4',
-                        'elastic_field': 'host.ip',
-                        'description': 'Scanned asset IP address'
-                    },
-                    {
-                        'field': 'plugin.risk_factor',
-                        'elastic_field': 'vulnerability.severity',
-                        'description': 'Risk level of identified vulnerability'
-                    }
-                ]
-            }
-        }
-    }
-    
-    with open(output_path, 'w') as file:
-        yaml.dump(example_config, file, default_flow_style=False, indent=2)
-    
-    print(f"Example configuration created at: {output_path}")
+    # Write updated HTML back
+    with open(html_path, 'w', encoding='utf-8') as file:
+        file.write(updated_content)
 
 def main():
-    parser = argparse.ArgumentParser(description='Sync YAML config with relationship matrix HTML')
-    parser.add_argument('--config', '-c', required=True, help='Path to YAML configuration file')
-    parser.add_argument('--html', '-h', required=True, help='Path to HTML matrix file')
-    parser.add_argument('--example', '-e', help='Create example config file at specified path')
-    parser.add_argument('--validate', '-v', action='store_true', help='Validate config without updating HTML')
-    
-    args = parser.parse_args()
-    
-    if args.example:
-        create_example_config(args.example)
-        return
-    
+    """Main function"""
     try:
-        # Load and validate the configuration
-        print(f"Loading configuration from: {args.config}")
-        config = load_config(args.config)
+        print("📖 Loading config from config/config.yaml...")
+        config = load_config()
         
-        # Transform to matrix format
-        print("Transforming configuration to matrix format...")
-        matrix_data = transform_config_to_matrix_data(config)
+        print("🔄 Converting to JavaScript format...")
+        js_data = convert_to_js_data(config)
         
-        if args.validate:
-            print("Configuration validation successful!")
-            print(f"Found {len(matrix_data)} data sources:")
-            for source_name, source_data in matrix_data.items():
-                print(f"  - {source_name}: {len(source_data['mappings'])} field mappings")
-            return
-        
-        # Update the HTML file
-        print(f"Updating HTML file: {args.html}")
-        update_html_file(args.html, matrix_data)
+        print("📝 Updating docs/relationship_matrix.html...")
+        update_html_file(js_data)
         
         print("✅ Successfully updated relationship matrix!")
-        print(f"Matrix now contains {len(matrix_data)} data sources with field mappings.")
         
-    except FileNotFoundError as e:
-        print(f"❌ File not found: {e}")
-    except yaml.YAMLError as e:
-        print(f"❌ Error parsing YAML: {e}")
     except Exception as e:
         print(f"❌ Error: {e}")
+        return 1
+    
+    return 0
 
 if __name__ == "__main__":
-    main()
+    exit(main())
