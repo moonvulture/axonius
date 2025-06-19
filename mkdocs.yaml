@@ -30,6 +30,4 @@ plugins:
 nav:
   - Home: index.md
   - Configuration: config-summary.md
-  - Mappings:
-      - Cisco ISE: mappings/cisco-ise.md
-      - Axonius Users: mappings/axonius-users.md
+  - Mappings: relationship_matrix.html
