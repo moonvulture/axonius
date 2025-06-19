@@ -1,4 +1,5 @@
 site_name: Elastic Field Mapping
+repo_url: https://gitlab.com/superlab.win/axonius
 theme:
   name: readthedocs
   features:
