@@ -2,7 +2,7 @@ import os
 import sys
 import yaml
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any
 from dotenv import load_dotenv
 import logging
 
@@ -27,7 +27,7 @@ class ConfigLoader:
         self.config_data = {}
         self.secrets_loaded = False
 
-    def load_yaml_config(self, filename: str = "config.yaml") -> Dict[str, Any]:
+    def load_yaml_config(self, filename: str = "config.yaml") -> dict[str, Any]:
         """
         Load configuration from YAML file
 
@@ -82,8 +82,8 @@ class ConfigLoader:
             return False
 
     def get_env_var(
-        self, var_name: str, default: Optional[str] = None, required: bool = True
-    ) -> Optional[str]:
+        self, var_name: str, default: str | None = None, required: bool = True
+    ) -> str | None:
         """
         Get environment variable with validation
 
@@ -119,7 +119,7 @@ class ConfigLoader:
 
     def load_all_config(
         self, yaml_file: str = "config.yaml", secrets_file: str = "secrets.env"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Load all configuration from both YAML and secrets files
 
@@ -138,7 +138,7 @@ class ConfigLoader:
 
         return self.config_data
 
-    def get_elasticsearch_config(self) -> Dict[str, Any]:
+    def get_elasticsearch_config(self) -> dict[str, Any]:
         """
         Get Elasticsearch configuration with validation
 
@@ -167,7 +167,7 @@ class ConfigLoader:
         logger.info("Elasticsearch configuration loaded successfully")
         return es_config
 
-    def get_axonius_config(self) -> Dict[str, Any]:
+    def get_axonius_config(self) -> dict[str, Any]:
         """
         Get Axonius configuration with validation
 

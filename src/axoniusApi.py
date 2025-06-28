@@ -9,7 +9,7 @@ class AxoniusAPI:
     Handles authentication, session management, and provides methods for different endpoints
     """
 
-    def __init__(self, config: Dict[str, str], logger: Optional[logging.Logger] = None):
+    def __init__(self, config: dict[str, str], logger: logging.Logger | None = None):
         """
         Initialize Axonius API client
 
@@ -164,7 +164,7 @@ class AxoniusAPI:
         asset_type: str = "devices",
         fields: Optional[List[str]] = None,
         max_records: Optional[int] = None,
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """
         Get all assets with automatic pagination
 
@@ -251,7 +251,7 @@ class AxoniusAPI:
             self.logger.error(f"Failed to get {asset_type} count: {e}")
             return 0
 
-    def get_configured_fields(self, asset_type: str) -> List[str]:
+    def get_configured_fields(self, asset_type: str) -> list[str]:
         """
         Get the configured fields for a specific asset type
 

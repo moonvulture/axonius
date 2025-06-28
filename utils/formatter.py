@@ -1,14 +1,14 @@
 from datetime import datetime
 from utils.logger import get_logger
-from typing import Dict, Any, List, Optional
+from typing import Any
 import re
 
 logger = get_logger(__name__)
 
 
 def transform_data_for_elasticsearch(
-    formatted_assets: List[Dict[str, Any]], index_name: str
-) -> List[Dict[str, Any]]:
+    formatted_assets: list[dict[str, Any]], index_name: str
+) -> list[dict[str, Any]]:
     """Transform formatted Axonius data to Elasticsearch document format"""
 
     documents = []
@@ -56,7 +56,7 @@ def transform_data_for_elasticsearch(
     return documents
 
 
-def format_axonius_data(raw_assets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def format_axonius_data(raw_assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """
     Format raw Axonius asset data into a standardized format
 
@@ -130,7 +130,7 @@ def format_axonius_data(raw_assets: List[Dict[str, Any]]) -> List[Dict[str, Any]
     return formatted_assets
 
 
-def format_last_seen_date(last_seen_data: Any) -> Optional[str]:
+def format_last_seen_date(last_seen_data: Any) -> str | None:
     """Format last seen date to ECS-compliant ISO 8601 format"""
     if not last_seen_data:
         return None
@@ -173,7 +173,7 @@ def format_last_seen_date(last_seen_data: Any) -> Optional[str]:
         return None
 
 
-def normalize_ip_addresses(ip_data: Any) -> List[str]:
+def normalize_ip_addresses(ip_data: Any) -> list[str]:
     """Normalize IP address data"""
     if not ip_data:
         return []
@@ -195,7 +195,7 @@ def normalize_ip_addresses(ip_data: Any) -> List[str]:
     return clean_ips
 
 
-def normalize_mac_addresses(mac_data: Any) -> List[str]:
+def normalize_mac_addresses(mac_data: Any) -> list[str]:
     """Normalize MAC address data"""
     if not mac_data:
         return []
@@ -220,7 +220,7 @@ def normalize_mac_addresses(mac_data: Any) -> List[str]:
     return clean_macs
 
 
-def normalize_hostname(hostname: Any) -> Optional[str]:
+def normalize_hostname(hostname: Any) -> str | None:
     """Normalize hostname data"""
     if not hostname:
         return None

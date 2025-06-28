@@ -1,6 +1,6 @@
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
-from typing import List, Dict, Any
+from typing import Any
 from utils.logger import (
     get_logger,
     log_data_stats,
@@ -90,7 +90,7 @@ def main():
         raise
 
 
-def create_elasticsearch_client(es_config: Dict[str, Any]) -> Elasticsearch:
+def create_elasticsearch_client(es_config: dict[str, Any]) -> Elasticsearch:
     """Create Elasticsearch client from configuration"""
 
     with LoggedOperation(logger, "Elasticsearch client creation"):
@@ -118,7 +118,7 @@ def test_elasticsearch_connection(es_client: Elasticsearch):
             raise ConnectionError("Failed to connect to Elasticsearch")
 
 
-def get_and_format_axonius_data(ax_config: Dict[str, Any]) -> List[Dict[str, Any]]:
+def get_and_format_axonius_data(ax_config: dict[str, Any]) -> list[dict[str, Any]]:
     """Fetch and format data from Axonius using the context manager"""
 
     with LoggedOperation(logger, "Axonius data fetch and format"):
@@ -193,7 +193,7 @@ def create_index_if_not_exists(es_client: Elasticsearch, index_name: str):
 
 
 def bulk_index_to_elasticsearch(
-    es_client: Elasticsearch, documents: List[Dict[str, Any]], index_name: str
+    es_client: Elasticsearch, documents: list[dict[str, Any]], index_name: str
 ) -> bool:
     """Bulk index documents to Elasticsearch"""
 

@@ -1,7 +1,6 @@
 import logging
 import os
 from datetime import datetime
-from typing import Optional
 
 
 class AxoniusLogger:
@@ -108,7 +107,7 @@ class LoggedOperation:
 
 # Utility functions for common logging patterns
 def log_api_request(
-    logger: logging.Logger, method: str, url: str, status_code: Optional[int] = None
+    logger: logging.Logger, method: str, url: str, status_code: int | None = None
 ):
     """Log API request details"""
     if status_code:
@@ -129,7 +128,7 @@ def log_data_stats(
 
 
 def log_elasticsearch_operation(
-    logger: logging.Logger, operation: str, index: str, count: Optional[int] = None
+    logger: logging.Logger, operation: str, index: str, count: int | None = None
 ):
     """Log Elasticsearch operations"""
     message = f"Elasticsearch {operation} - Index: {index}"

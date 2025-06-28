@@ -15,7 +15,7 @@ def load_config():
     if not config_path.exists():
         raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
-    with open(config_path, "r", encoding="utf-8") as file:
+    with open(config_path, encoding="utf-8") as file:
         return yaml.safe_load(file)
 
 
@@ -62,7 +62,7 @@ def update_mkdocs_nav(config):
         return
 
     # Load existing mkdocs config
-    with open(mkdocs_path, "r", encoding="utf-8") as file:
+    with open(mkdocs_path, encoding="utf-8") as file:
         mkdocs_content = yaml.safe_load(file)
 
     # Create mappings nav entries
