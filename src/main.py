@@ -1,9 +1,8 @@
-import requests
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
 from typing import List, Dict, Any
-from utils.logger import get_logger, LoggedOperation, log_api_request, log_data_stats, log_elasticsearch_operation
-from utils.formatter import *
+from utils.logger import get_logger, log_data_stats, log_elasticsearch_operation, LoggedOperation
+from utils.formatter import transform_data_for_elasticsearch, format_axonius_data
 from utils.load_config import load_config
 from src.axoniusApi import AxoniusAPI
 

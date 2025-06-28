@@ -1,5 +1,5 @@
 from datetime import datetime
-from utils.logger import get_logger, LoggedOperation, log_api_request, log_data_stats, log_elasticsearch_operation
+from utils.logger import get_logger
 from typing import Dict, Any, List, Optional
 import re
 

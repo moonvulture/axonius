@@ -1,6 +1,5 @@
 import requests
 from typing import Dict, Any, Optional, List
-from contextlib import contextmanager
 import logging
 
 class AxoniusAPI:
