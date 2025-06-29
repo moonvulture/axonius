@@ -161,9 +161,7 @@ class ConfigLoader:
         required_fields = ["url", "index", "api_key", "cloud_id"]
         for field in required_fields:
             if not es_config.get(field):
-                raise ValueError(
-                    f"Elasticsearch configuration missing required field: {field}"
-                )
+                raise ValueError(f"Elasticsearch configuration missing required field: {field}")
 
         logger.info("Elasticsearch configuration loaded successfully")
         return es_config
@@ -195,15 +193,11 @@ class ConfigLoader:
         required_fields = ["api_key", "api_secret"]
         for field in required_fields:
             if not ax_config.get(field):
-                raise ValueError(
-                    f"Axonius configuration missing required field: {field}"
-                )
+                raise ValueError(f"Axonius configuration missing required field: {field}")
 
         # Validate device fields
         if not ax_config["device_fields"]:
-            logger.warning(
-                "No device fields specified in configuration, using defaults"
-            )
+            logger.warning("No device fields specified in configuration, using defaults")
             ax_config["device_fields"] = [
                 "specific_data.data.hostname",
                 "specific_data.data.network_interfaces.ips_preferred",
@@ -213,9 +207,7 @@ class ConfigLoader:
             ]
 
         logger.info("Axonius configuration loaded successfully")
-        logger.info(
-            f"Device fields configured: {len(ax_config['device_fields'])} fields"
-        )
+        logger.info(f"Device fields configured: {len(ax_config['device_fields'])} fields")
         return ax_config
 
     def validate_config(self) -> bool:
@@ -258,9 +250,7 @@ class ConfigLoader:
         print(
             f"  Device Fields: {len(self.config_data.get('AX_DEVICE_FIELDS', []))} fields configured"
         )
-        print(
-            f"  User Fields: {len(self.config_data.get('AX_USER_FIELDS', []))} fields configured"
-        )
+        print(f"  User Fields: {len(self.config_data.get('AX_USER_FIELDS', []))} fields configured")
         print(f"  Batch Size: {self.config_data.get('BATCH_SIZE', 'Default')}")
         print(f"  Max Records: {self.config_data.get('MAX_RECORDS', 'Default')}")
         print(

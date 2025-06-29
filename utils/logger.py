@@ -72,9 +72,7 @@ def get_logger(name: str = __name__, log_level: str = "INFO") -> logging.Logger:
 class LoggedOperation:
     """Context manager for logging operations with timing"""
 
-    def __init__(
-        self, logger: logging.Logger, operation_name: str, log_level: str = "INFO"
-    ):
+    def __init__(self, logger: logging.Logger, operation_name: str, log_level: str = "INFO"):
         self.logger = logger
         self.operation_name = operation_name
         self.log_level = getattr(logging, log_level.upper())
@@ -106,9 +104,7 @@ class LoggedOperation:
 
 
 # Utility functions for common logging patterns
-def log_api_request(
-    logger: logging.Logger, method: str, url: str, status_code: int | None = None
-):
+def log_api_request(logger: logging.Logger, method: str, url: str, status_code: int | None = None):
     """Log API request details"""
     if status_code:
         level = logging.INFO if 200 <= status_code < 300 else logging.WARNING
@@ -117,9 +113,7 @@ def log_api_request(
         logger.info(f"API {method} {url}")
 
 
-def log_data_stats(
-    logger: logging.Logger, operation: str, count: int, details: str = ""
-):
+def log_data_stats(logger: logging.Logger, operation: str, count: int, details: str = ""):
     """Log data processing statistics"""
     message = f"{operation}: {count} items"
     if details:

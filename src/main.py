@@ -30,9 +30,7 @@ def main():
 
         # Validate configuration
         if not config_loader.validate_config():
-            logger.error(
-                "Configuration validation failed. Please check your config files."
-            )
+            logger.error("Configuration validation failed. Please check your config files.")
             return
 
         # Print configuration summary
@@ -51,32 +49,22 @@ def main():
         formatted_data = get_and_format_axonius_data(ax_config)
 
         if not formatted_data:
-            logger.error(
-                "No data retrieved or formatted from Axonius. Pipeline terminated."
-            )
+            logger.error("No data retrieved or formatted from Axonius. Pipeline terminated.")
             return
 
         # Step 2: Transform data for Elasticsearch
         logger.info("STEP 2: Transforming data for Elasticsearch")
-        elasticsearch_docs = transform_data_for_elasticsearch(
-            formatted_data, es_config["index"]
-        )
+        elasticsearch_docs = transform_data_for_elasticsearch(formatted_data, es_config["index"])
 
         if not elasticsearch_docs:
-            logger.error(
-                "No valid documents created for indexing. Pipeline terminated."
-            )
+            logger.error("No valid documents created for indexing. Pipeline terminated.")
             return
 
-        log_data_stats(
-            logger, "Documents prepared for indexing", len(elasticsearch_docs)
-        )
+        log_data_stats(logger, "Documents prepared for indexing", len(elasticsearch_docs))
 
         # Step 3: Bulk index to Elasticsearch
         logger.info("STEP 3: Bulk indexing to Elasticsearch")
-        success = bulk_index_to_elasticsearch(
-            es_client, elasticsearch_docs, es_config["index"]
-        )
+        success = bulk_index_to_elasticsearch(es_client, elasticsearch_docs, es_config["index"])
 
         if success:
             logger.info("=" * 60)
@@ -137,9 +125,7 @@ def get_and_format_axonius_data(ax_config: dict[str, Any]) -> list[dict[str, Any
                 logger.info("Discovery check successful, proceeding to fetch assets...")
 
                 # Get all devices using configured fields and limits
-                all_devices = api.get_all_assets(
-                    "devices"
-                )  # Uses configured fields automatically
+                all_devices = api.get_all_assets("devices")  # Uses configured fields automatically
                 log_data_stats(logger, "Raw assets retrieved", len(all_devices))
 
                 # Format the data (you'll need to implement this based on your existing formatter)
@@ -226,7 +212,7 @@ def bulk_index_to_elasticsearch(
             if failed_docs:
                 logger.warning(f"Failed to index {len(failed_docs)} documents")
                 for i, failure in enumerate(failed_docs[:5]):  # Log first 5 failures
-                    logger.error(f"Failed document {i+1}: {failure}")
+                    logger.error(f"Failed document {i + 1}: {failure}")
                 if len(failed_docs) > 5:
                     logger.error(f"... and {len(failed_docs) - 5} more failures")
 

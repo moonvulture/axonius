@@ -34,8 +34,7 @@ def transform_data_for_elasticsearch(
             "_source": {
                 "host": {"ip": primary_ip, "mac": primary_mac, "hostname": hostname},
                 # Add ECS-compliant timestamp field
-                "@timestamp": last_seen
-                or datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                "@timestamp": last_seen or datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
                 # Store all IPs and MACs if multiple exist
                 "network": {
                     "ip_addresses": ip_addresses,
@@ -44,9 +43,7 @@ def transform_data_for_elasticsearch(
                 # Axonius-specific metadata
                 "axonius": {
                     "last_seen": last_seen,
-                    "ingestion_time": datetime.utcnow().strftime(
-                        "%Y-%m-%dT%H:%M:%S.%fZ"
-                    ),
+                    "ingestion_time": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
                 },
             },
         }
@@ -80,18 +77,14 @@ def format_axonius_data(raw_assets: list[dict[str, Any]]) -> list[dict[str, Any]
             # Extract IP addresses
             ip_addresses = []
             if "specific_data" in asset and "data" in asset["specific_data"]:
-                network_interfaces = asset["specific_data"]["data"].get(
-                    "network_interfaces", {}
-                )
+                network_interfaces = asset["specific_data"]["data"].get("network_interfaces", {})
                 ips_preferred = network_interfaces.get("ips_preferred")
                 ip_addresses = normalize_ip_addresses(ips_preferred)
 
             # Extract MAC addresses
             mac_addresses = []
             if "specific_data" in asset and "data" in asset["specific_data"]:
-                network_interfaces = asset["specific_data"]["data"].get(
-                    "network_interfaces", {}
-                )
+                network_interfaces = asset["specific_data"]["data"].get("network_interfaces", {})
                 mac_preferred = network_interfaces.get("mac_preferred")
                 mac_addresses = normalize_mac_addresses(mac_preferred)
 

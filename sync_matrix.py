@@ -124,9 +124,7 @@ def main():
         update_mkdocs_nav(config)
         print("✅ Updated mkdocs.yaml")
 
-        print(
-            f"🎉 Successfully created {len(config)} markdown files and updated navigation!"
-        )
+        print(f"🎉 Successfully created {len(config)} markdown files and updated navigation!")
 
     except Exception as e:
         print(f"❌ Error: {e}")

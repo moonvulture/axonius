@@ -48,9 +48,7 @@ class AxoniusAPI:
 
         # Test authentication by checking discovery endpoint
         try:
-            response = self.session.get(
-                f"{self.base_url}/discovery", timeout=self.request_timeout
-            )
+            response = self.session.get(f"{self.base_url}/discovery", timeout=self.request_timeout)
             response.raise_for_status()
             self.logger.debug("Axonius API authentication successful")
         except requests.exceptions.RequestException as e:
@@ -75,9 +73,7 @@ class AxoniusAPI:
         """
         try:
             assert self.session is not None
-            response = self.session.get(
-                f"{self.base_url}/discovery", timeout=self.request_timeout
-            )
+            response = self.session.get(f"{self.base_url}/discovery", timeout=self.request_timeout)
             response.raise_for_status()
 
             discovery_data = response.json()
@@ -183,9 +179,7 @@ class AxoniusAPI:
         all_assets = []
         offset = 0
 
-        self.logger.info(
-            f"Starting to fetch all {asset_type} assets (max: {max_records})"
-        )
+        self.logger.info(f"Starting to fetch all {asset_type} assets (max: {max_records})")
 
         while len(all_assets) < max_records:
             # Calculate how many more records we need
@@ -209,15 +203,11 @@ class AxoniusAPI:
                 all_assets.extend(assets)
                 offset += len(assets)
 
-                self.logger.info(
-                    f"Fetched {len(all_assets)} {asset_type} assets so far..."
-                )
+                self.logger.info(f"Fetched {len(all_assets)} {asset_type} assets so far...")
 
                 # Check if we got fewer assets than requested (indicates end of data)
                 if len(assets) < current_limit:
-                    self.logger.info(
-                        "Received fewer assets than requested, reached end of data"
-                    )
+                    self.logger.info("Received fewer assets than requested, reached end of data")
                     break
 
             except Exception as e:
@@ -273,9 +263,7 @@ class AxoniusAPI:
         """Log the current configuration for debugging"""
         self.logger.info("Axonius API Configuration:")
         self.logger.info(f"  Base URL: {self.base_url}")
-        self.logger.info(
-            f"  Device fields ({len(self.device_fields)}): {self.device_fields}"
-        )
+        self.logger.info(f"  Device fields ({len(self.device_fields)}): {self.device_fields}")
         self.logger.info(f"  User fields ({len(self.user_fields)}): {self.user_fields}")
         self.logger.info(f"  Batch size: {self.batch_size}")
         self.logger.info(f"  Max records: {self.max_records}")
