@@ -1,15 +1,17 @@
+from typing import Any
+
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
-from typing import Any
+
+from src.axoniusApi import AxoniusAPI
+from utils.formatter import format_axonius_data, transform_data_for_elasticsearch
+from utils.load_config import load_config
 from utils.logger import (
+    LoggedOperation,
     get_logger,
     log_data_stats,
     log_elasticsearch_operation,
-    LoggedOperation,
 )
-from utils.formatter import transform_data_for_elasticsearch, format_axonius_data
-from utils.load_config import load_config
-from src.axoniusApi import AxoniusAPI
 
 # Get configured logger
 logger = get_logger(__name__)

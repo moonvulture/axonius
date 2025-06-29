@@ -4,8 +4,9 @@ Simple script to read field mappings from config/config.yaml and create markdown
 with tables for each top-level key
 """
 
-import yaml
 from pathlib import Path
+
+import yaml
 
 
 def load_config():

@@ -1,10 +1,11 @@
+import logging
 import os
 import sys
-import yaml
 from pathlib import Path
 from typing import Any
+
+import yaml
 from dotenv import load_dotenv
-import logging
 
 # Get logger for this module
 logger = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ class ConfigLoader:
             raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
         try:
-            with open(config_path, "r", encoding="utf-8") as file:
+            with open(config_path, encoding="utf-8") as file:
                 config_data = yaml.safe_load(file)
                 logger.info(f"Successfully loaded configuration from {config_path}")
                 return config_data or {}

@@ -1,6 +1,7 @@
-import requests
-from typing import Dict, Any, Optional, List
 import logging
+from typing import Any
+
+import requests
 
 
 class AxoniusAPI:
@@ -93,11 +94,11 @@ class AxoniusAPI:
     def get_assets(
         self,
         asset_type: str = "devices",
-        fields: Optional[List[str]] = None,
-        limit: Optional[int] = None,
+        fields: list[str] | None = None,
+        limit: int | None = None,
         offset: int = 0,
-        additional_params: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        additional_params: dict[str, Any] | None = None,
+    ) -> dict[str, Any] | None:
         """
         Get assets from Axonius
 
@@ -162,8 +163,8 @@ class AxoniusAPI:
     def get_all_assets(
         self,
         asset_type: str = "devices",
-        fields: Optional[List[str]] = None,
-        max_records: Optional[int] = None,
+        fields: list[str] | None = None,
+        max_records: int | None = None,
     ) -> list[dict[str, Any]]:
         """
         Get all assets with automatic pagination

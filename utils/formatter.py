@@ -1,7 +1,8 @@
-from datetime import datetime
-from utils.logger import get_logger
-from typing import Any
 import re
+from datetime import datetime
+from typing import Any
+
+from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -156,7 +157,7 @@ def format_last_seen_date(last_seen_data: Any) -> str | None:
                 except ValueError:
                     continue
 
-        elif isinstance(last_seen_data, (int, float)):
+        elif isinstance(last_seen_data, int | float):
             # Handle Unix timestamps
             dt = datetime.fromtimestamp(last_seen_data)
             return dt.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
