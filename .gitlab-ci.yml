@@ -1,3 +1,48 @@
+stages:
+  - build 
+  - deploy 
+
+variables:
+  IMAGE_NAME: $CI_REGISTRY_IMAGE/axonius-elastic-sync
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+
+build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG .
+    - docker push $IMAGE_NAME:$IMAGE_TAG
+    - docker tag $IMAGE_NAME:$IMAGE_TAG $IMAGE_NAME:latest
+    - docker push $IMAGE_NAME:latest
+
+deploy:
+  stage: deploy
+  before_script:
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $DEPLOYMENT_SERVER >> ~/.ssh/known_hosts
+  script:
+    - ssh $SSH_USER@$DEPLOYMENT_SERVER 'bash -s' <<EOF
+        mkdir -p /opt/axonius-sync
+        cat <<EOT > /opt/axonius-sync/secrets.env
+        ELASTIC_USER=$ELASTIC_USER
+        ELASTIC_PASSWORD=$ELASTIC_PASSWORD
+        AXONIUS_KEY=$AXONIUS_KEY
+        AXONIUS_SECRET=$AXONIUS_SECRET
+        EOT
+        chmod 600 /opt/axonius-sync/secrets.env
+        podman login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+        podman pull $IMAGE_NAME:latest
+        podman stop axonius-sync 2>/dev/null || true
+        podman rm axonius-sync 2>/dev/null || true
+        EOF
+  only:
+    - main
+
 .base_ruff:
   stage: build
   interruptible: true
@@ -10,7 +55,7 @@
 Ruff Check:
   extends: .base_ruff
   script:
-    - ruff check --output-format=gitlab > code-quality-report.json
+    - ruff check --output-format=gitlab --quiet > code-quality-report.json
   artifacts:
     reports:
       codequality: $CI_PROJECT_DIR/code-quality-report.json
