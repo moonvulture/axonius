@@ -1,0 +1,9 @@
+# Axonius API - POST Request Fields Configuration
+# Used in the 'fields' parameter of a POST request to the Axonius Assets API
+
+ax_fields:
+  - specific_data.data.hostname                          # Preferred Hostname
+  - specific_data.data.domain                           # Preferred Domain
+  - specific_data.data.network_interfaces.ips           # Preferred IP Address
+  - specific_data.data.network_interfaces.mac           # MAC Address
+  - specific_data.data.network_interfaces.name          # Network Adapter Name
