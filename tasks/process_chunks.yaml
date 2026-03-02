@@ -1,0 +1,41 @@
+---
+# process_chunk.yaml
+# Called after every page fetch (from both main.yaml and ax_query.yaml).
+# Renders all_devices → NDJSON, POSTs to ES bulk API, then resets all_devices to []
+# so that only one chunk's worth of data lives in memory at any time.
+
+- name: Render chunk to ECS NDJSON (overwrites previous chunk file)
+  ansible.builtin.template:
+    src: templates/axonius_ecs.j2
+    dest: "{{ ecs_output_path }}"
+    mode: "0640"
+
+- name: Bulk index chunk into Elasticsearch
+  ansible.builtin.uri:
+    url: "{{ es_url }}/_bulk"
+    method: POST
+    headers:
+      Content-Type: "application/x-ndjson"
+      Authorization: "ApiKey {{ lookup('env', 'ES_API_KEY') }}"
+    src: "{{ ecs_output_path }}"
+    status_code: 200
+    validate_certs: false
+  register: bulk_response
+
+- name: Check for bulk indexing errors
+  ansible.builtin.fail:
+    msg: "Elasticsearch bulk request reported errors: {{ bulk_response.json.errors }}"
+  when: bulk_response.json.errors | bool
+
+- name: Increment chunk counter
+  ansible.builtin.set_fact:
+    chunks_uploaded: "{{ (chunks_uploaded | int) + 1 }}"
+
+- name: "Chunk {{ chunks_uploaded }} uploaded ({{ all_devices | length }} docs)"
+  ansible.builtin.debug:
+    msg: "Clearing all_devices from memory."
+
+# KEY STEP: discard the chunk so Ansible's variable store doesn't grow
+- name: Clear all_devices from memory
+  ansible.builtin.set_fact:
+    all_devices: []

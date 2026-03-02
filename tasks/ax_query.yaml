@@ -1,0 +1,44 @@
+---
+# ax_query.yaml
+# Fetches the next page using the cursor, processes the chunk immediately,
+# then recurses until next_page_cursor is empty.
+# all_devices is REPLACED (not appended) on each call to keep memory flat.
+
+- name: "Fetch next page (cursor={{ next_page_cursor }})"
+  ansible.builtin.uri:
+    url: "{{ axonius_url }}/api/v2/assets/devices"
+    method: POST
+    headers:
+      accept: "application/json"
+      content-type: "application/json"
+      api-key: "{{ axonius_api_key }}"
+      api-secret: "{{ axonius_secret }}"
+    body_format: json
+    body:
+      include_metadata: true
+      include_details: true
+      use_cache_entry: true
+      page:
+        limit: "{{ page_limit }}"
+      next_page: "{{ next_page_cursor }}"
+    status_code: 200
+    validate_certs: false
+  register: page_response
+
+- name: Replace all_devices with current chunk only
+  ansible.builtin.set_fact:
+    all_devices: "{{ page_response.json.assets }}"       # replace, never append
+    next_page_cursor: "{{ page_response.json.next_page | default('') }}"
+
+- name: "Page {{ page_response.json.meta.page.number }} of {{ page_response.json.meta.page.totalPages }} — {{ all_devices | length }} devices loaded"
+  ansible.builtin.debug:
+    msg: "next_page_cursor={{ next_page_cursor if next_page_cursor else 'none (last page)' }}"
+
+# Process this chunk immediately: render → upload → clear
+- name: Process chunk
+  ansible.builtin.include_tasks: process_chunk.yaml
+
+# Recurse only if there is another page
+- name: Fetch next page if cursor present
+  ansible.builtin.include_tasks: ax_query.yaml
+  when: next_page_cursor | length > 0

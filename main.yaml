@@ -1,0 +1,75 @@
+---
+- name: Fetch and index all Axonius devices via paginated chunks
+  hosts: localhost
+  connection: local
+  gather_facts: true  # required for ansible_date_time in the ECS template
+
+  vars:
+    axonius_url: "https://localhost:443"
+    axonius_api_key: "{{ lookup('env', 'AXONIUS_API_KEY') }}"
+    axonius_secret: "{{ lookup('env', 'AXONIUS_SECRET') }}"
+    es_url: "https://your-es-host:9200"
+    page_limit: 500                              # keep chunks small to avoid memory pressure
+    ecs_output_path: "/tmp/axonius_chunk.ndjson" # single file, overwritten each chunk
+    all_devices: []
+    next_page_cursor: ""
+    total_pages: 0
+    total_resources: 0
+    chunks_uploaded: 0
+
+  tasks:
+    # -------------------------------------------------------------------------
+    # Fetch page 1
+    # -------------------------------------------------------------------------
+    - name: Get first page of devices
+      ansible.builtin.uri:
+        url: "{{ axonius_url }}/api/v2/assets/devices"
+        method: POST
+        headers:
+          accept: "application/json"
+          content-type: "application/json"
+          api-key: "{{ axonius_api_key }}"
+          api-secret: "{{ axonius_secret }}"
+        body_format: json
+        body:
+          include_metadata: true
+          include_details: true
+          use_cache_entry: true
+          page:
+            limit: "{{ page_limit }}"
+        status_code: 200
+        validate_certs: false
+      register: page_response
+
+    - name: Set chunk and pagination state from page 1
+      ansible.builtin.set_fact:
+        all_devices: "{{ page_response.json.assets }}"       # replace, never append
+        next_page_cursor: "{{ page_response.json.next_page | default('') }}"
+        total_pages: "{{ page_response.json.meta.page.totalPages }}"
+        total_resources: "{{ page_response.json.meta.page.totalResources }}"
+
+    - name: "Page 1 of {{ total_pages }} — {{ all_devices | length }} devices loaded"
+      ansible.builtin.debug:
+        msg: "next_page_cursor={{ next_page_cursor if next_page_cursor else 'none (last page)' }}"
+
+    # -------------------------------------------------------------------------
+    # Process chunk 1: render → upload → clear
+    # -------------------------------------------------------------------------
+    - name: Process chunk 1
+      ansible.builtin.include_tasks: process_chunk.yaml
+
+    # -------------------------------------------------------------------------
+    # Fetch and process remaining pages
+    # -------------------------------------------------------------------------
+    - name: Fetch and process remaining pages
+      ansible.builtin.include_tasks: ax_query.yaml
+      when: next_page_cursor | length > 0
+
+    # -------------------------------------------------------------------------
+    # Done
+    # -------------------------------------------------------------------------
+    - name: Final summary
+      ansible.builtin.debug:
+        msg: >
+          Completed. {{ chunks_uploaded }} chunks uploaded.
+          Total resources reported by Axonius: {{ total_resources }}.
